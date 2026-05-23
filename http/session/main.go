@@ -61,7 +61,7 @@ func main() {
 	rdCmd := redis.NewClient(&redis.Options{
 		Addr: "127.0.0.1:6379",
 	})
-	store, err := sessions.NewRedisStore(rdCmd, []byte("secret"))
+	store, err := sessions.NewRedisStore(rdCmd, []byte(getEnvOrDefault("SESSION_SECRET_KEY", "change-me-in-production")))
 	store.SetMaxAge(10 * 24 * 3600)
 	if err != nil {
 		log.Fatal(err)

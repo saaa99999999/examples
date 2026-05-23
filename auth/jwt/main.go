@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"os"
 
 	"github.com/go-kratos/examples/helloworld/helloworld"
 	"github.com/go-kratos/kratos/v2"
@@ -22,8 +23,15 @@ func (s *server) SayHello(ctx context.Context, in *helloworld.HelloRequest) (*he
 	return &helloworld.HelloReply{Message: "hello from service"}, nil
 }
 
+func getEnvOrDefault(key, defaultVal string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+	return defaultVal
+}
+
 func main() {
-	testKey := "testKey"
+	testKey := getEnvOrDefault("JWT_TEST_KEY", "change-me-in-production")
 	httpSrv := http.NewServer(
 		http.Address(":8000"),
 		http.Middleware(
@@ -40,7 +48,7 @@ func main() {
 			}),
 		),
 	)
-	serviceTestKey := "serviceTestKey"
+	serviceTestKey := getEnvOrDefault("JWT_SERVICE_TEST_KEY", "change-me-in-production")
 	con, _ := grpc.DialInsecure(
 		context.Background(),
 		grpc.WithEndpoint("dns:///127.0.0.1:9001"),
